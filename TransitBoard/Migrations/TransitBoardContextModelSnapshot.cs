@@ -17,6 +17,22 @@ namespace TransitBoard.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
 
+            modelBuilder.Entity("TransitBoard.Models.CalendarDate", b =>
+                {
+                    b.Property<string>("ServiceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExceptionType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ServiceId", "Date");
+
+                    b.ToTable("CalendarDates");
+                });
+
             modelBuilder.Entity("TransitBoard.Models.Route", b =>
                 {
                     b.Property<string>("Id")
@@ -38,15 +54,52 @@ namespace TransitBoard.Migrations
                     b.ToTable("Routes");
                 });
 
+            modelBuilder.Entity("TransitBoard.Models.ServiceCalendar", b =>
+                {
+                    b.Property<string>("ServiceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Friday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Monday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Saturday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Sunday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Thursday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Tuesday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Wednesday")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ServiceId");
+
+                    b.ToTable("ServiceCalendars");
+                });
+
             modelBuilder.Entity("TransitBoard.Models.Stop", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
 
-                    b.Property<double>("Latitude")
+                    b.Property<double?>("Latitude")
                         .HasColumnType("REAL");
 
-                    b.Property<double>("Longitude")
+                    b.Property<double?>("Longitude")
                         .HasColumnType("REAL");
 
                     b.Property<string>("Name")

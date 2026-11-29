@@ -12,6 +12,9 @@ public class TransitBoardContext:DbContext
     public DbSet<Route> Routes { get; set; }
     public DbSet<Trip> Trips { get; set; }
     public DbSet<StopTime> StopTimes { get; set; }
+    public DbSet<CalendarDate> CalendarDates { get; set; }
+    public DbSet<ServiceCalendar> ServiceCalendars { get; set; }
+
 
     //DbContextOptions -> Configuration of db
     public TransitBoardContext(DbContextOptions<TransitBoardContext> options) : base(options)
@@ -23,13 +26,17 @@ public class TransitBoardContext:DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        //composite primary key
+        // Composite primary key
         modelBuilder.Entity<StopTime>().HasKey(st => new {st.TripId, st.StopSequence});
 
-        //foreign keys
+        modelBuilder.Entity<CalendarDate>().HasKey(c => new { c.ServiceId, c.Date });
+
+        modelBuilder.Entity<ServiceCalendar>().HasKey(c => c.ServiceId);
+
+        // Foreign keys
         modelBuilder.Entity<Trip>()
-            .HasOne(t => t.Route) //a trip points to one route
-            .WithMany(r => r.Trips) //a route points to many trips
+            .HasOne(t => t.Route) // A trip points to one route
+            .WithMany(r => r.Trips) // A route points to many trips
             .HasForeignKey(t => t.RouteId);
 
         modelBuilder.Entity<StopTime>()
@@ -37,12 +44,10 @@ public class TransitBoardContext:DbContext
             .WithMany(t => t.StopTimes)
             .HasForeignKey(s => s.StopId);
 
-        //Trip Id is foreign and primary key
         modelBuilder.Entity<StopTime>()
             .HasOne(s => s.Trip)
             .WithMany(t => t.StopTimes)
             .HasForeignKey(s => s.TripId);
-
     }
 
 
