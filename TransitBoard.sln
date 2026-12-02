@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.12.35728.132 d17.12
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12405.243 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitBoard", "TransitBoard\TransitBoard.csproj", "{6B86329D-B2FD-47A2-919B-DD0F05CCD2EA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TransitBoard.Tests", "TransitBoard.Tests\TransitBoard.Tests.csproj", "{88055363-932D-8E7B-A802-4A2918358CDA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,8 +17,15 @@ Global
 		{6B86329D-B2FD-47A2-919B-DD0F05CCD2EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B86329D-B2FD-47A2-919B-DD0F05CCD2EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B86329D-B2FD-47A2-919B-DD0F05CCD2EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{88055363-932D-8E7B-A802-4A2918358CDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{88055363-932D-8E7B-A802-4A2918358CDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{88055363-932D-8E7B-A802-4A2918358CDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{88055363-932D-8E7B-A802-4A2918358CDA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8509196C-AED4-489B-A5E5-E03885E20BE3}
 	EndGlobalSection
 EndGlobal

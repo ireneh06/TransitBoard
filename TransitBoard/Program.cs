@@ -13,11 +13,17 @@ builder.Services.AddDbContext<TransitBoardContext>(options =>
       ));
 
 
-// Add services to the container.
-
 builder.Services.AddScoped<GtfsImporter>();
 builder.Services.AddScoped<ScheduleService>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 using (var scope = app.Services.CreateScope())
 {
@@ -33,10 +39,6 @@ using (var scope = app.Services.CreateScope())
 
 }
 
-
-//db open with db browser for sqllite
-
-//Configure the HTTP request pipeline.
 
 app.UseHttpsRedirection();
 
@@ -59,26 +61,54 @@ app.MapGet("/stops/search", async (string name, TransitBoardContext context) =>
 app.MapGet("/stops/{stopId}/departures", async (string stopId, TransitBoardContext context, ScheduleService scheduleService) =>
 {
     var departures = await context.StopTimes
-        .Where(s => s.StopId.Equals(stopId))
-        .Where(s => scheduleService.IsServiceActive(s.Trip.ServiceId, DateOnly.FromDateTime(DateTime.Now)))
+        .Where(s => s.StopId == stopId)
         .Include(s => s.Trip) //get associated trip
         .ThenInclude(s => s.Route) //load further navigation property with theninclude
         .ToListAsync();
 
 
+    Console.WriteLine($"StopTimes gefunden: {departures.Count}");
+
+    var now = DateTime.Now;
+    //var now = new DateTime(2027, 1, 10, 16, 0, 0);
+    var today = DateOnly.FromDateTime(now);
+
+    var serviceDates = new[]
+    {
+        today,
+        today.AddDays(-1)
+    };
 
     var nextFiveDepartures = departures
-    .Where(s => TimeOnly.Parse(s.DepartureTime) > TimeOnly.FromDateTime(DateTime.Now))
-    .OrderBy(s => TimeSpan.Parse(s.DepartureTime))
-    .Take(5)
-    .Select(s=> new DepartureDto
+    .SelectMany(st => serviceDates.Select(serviceDate => new
     {
-        Line = s.Trip.Route.ShortName,
-        Destination = s.Trip.TripHeadsign,
-        DepartureTime = s.DepartureTime
-    });
+        StopTime = st,
+        ServiceDate = serviceDate,
+        DepartureDateTime = scheduleService.ConvertGtfsTime(
+            serviceDate,
+            st.DepartureTime
+        )
+    }))
+    .Where(x => scheduleService.IsServiceActive(
+        x.StopTime.Trip.ServiceId,
+        x.ServiceDate
+    ))
+    .Where(x => x.DepartureDateTime > now)
+    .OrderBy(x => x.DepartureDateTime)
+    .Take(5)
+    .Select(x => new DepartureDto
+    {
+        Line = x.StopTime.Trip.Route.ShortName,
+        Destination = x.StopTime.Trip.TripHeadsign,
+        DepartureTime = x.DepartureDateTime.ToString("HH:mm")
+    })
+    .ToList();
+
+    Console.WriteLine($"Gefundene Abfahrten: {nextFiveDepartures.Count}");
+
 
     return nextFiveDepartures;
+
 });
 
 
