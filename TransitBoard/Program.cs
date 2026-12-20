@@ -80,28 +80,28 @@ app.MapGet("/stops/{stopId}/departures", async (string stopId, TransitBoardConte
     };
 
     var nextFiveDepartures = departures
-    .SelectMany(st => serviceDates.Select(serviceDate => new
-    {
-        StopTime = st,
-        ServiceDate = serviceDate,
-        DepartureDateTime = scheduleService.ConvertGtfsTime(
-            serviceDate,
-            st.DepartureTime
-        )
-    }))
-    .Where(x => scheduleService.IsServiceActive(
-        x.StopTime.Trip.ServiceId,
-        x.ServiceDate
-    ))
-    .Where(x => x.DepartureDateTime > now)
-    .OrderBy(x => x.DepartureDateTime)
-    .Take(5)
-    .Select(x => new DepartureDto
-    {
-        Line = x.StopTime.Trip.Route.ShortName,
-        Destination = x.StopTime.Trip.TripHeadsign,
-        DepartureTime = x.DepartureDateTime.ToString("HH:mm")
-    })
+        .SelectMany(st => serviceDates.Select(serviceDate => new
+        {
+            StopTime = st,
+            ServiceDate = serviceDate,
+            DepartureDateTime = scheduleService.ConvertGtfsTime(
+                serviceDate,
+                st.DepartureTime
+            )
+        }))
+        .Where(x => scheduleService.IsServiceActive(
+            x.StopTime.Trip.ServiceId,
+            x.ServiceDate
+        ))
+        .Where(x => x.DepartureDateTime > now)
+        .OrderBy(x => x.DepartureDateTime)
+        .Take(5)
+        .Select(x => new DepartureDto
+        {
+            Line = x.StopTime.Trip.Route.ShortName,
+            Destination = x.StopTime.Trip.TripHeadsign,
+            DepartureTime = x.DepartureDateTime.ToString("HH:mm")
+        })
     .ToList();
 
     Console.WriteLine($"Gefundene Abfahrten: {nextFiveDepartures.Count}");
